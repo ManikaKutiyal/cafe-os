@@ -85,12 +85,14 @@ const staffRoutes = require("./routes/staff");
 const customerRoutes = require("./routes/customer");
 const inventoryRoutes = require("./routes/inventoryRoutes");
 const tableRoutes = require("./routes/tableRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 
 app.use("/api/menu", menuRoutes);
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/staff", staffRoutes);
 app.use("/api/customers", customerRoutes);
 app.use("/api/tables", tableRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 // Health check
 app.get("/api/health", (req, res) => {

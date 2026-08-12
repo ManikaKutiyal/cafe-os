@@ -77,7 +77,7 @@ export default function AdminHeader({ onToggleSidebar, isMobile }) {
         top: 0,
         zIndex: 30,
         padding: isMobile ? '18px 18px 0' : '20px 24px 0',
-        background: 'linear-gradient(180deg, rgba(245,230,211,0.96) 0%, rgba(245,230,211,0.8) 62%, rgba(245,230,211,0) 100%)',
+        background: 'linear-gradient(180deg, rgba(255,252,249,0.96) 0%, rgba(255,252,249,0.8) 62%, rgba(255,252,249,0) 100%)',
         backdropFilter: 'blur(12px)',
       }}
     >

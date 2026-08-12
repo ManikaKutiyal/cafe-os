@@ -1,4 +1,5 @@
 import Card from './Card';
+import InfoTooltip from './InfoTooltip';
 
 export default function MetricCard({
   label,
@@ -8,20 +9,22 @@ export default function MetricCard({
   trendPositiveIsGood = true,
   comparisonText = '',
   subtitle,
-  accent = '#c67c4e',
+  accent = '#6B3E26',
   breakdown = null,
   icon = null,
+  tooltip = '',
 }) {
   const trendTone = trendPositiveIsGood
-    ? (trend >= 0 ? '#22c55e' : '#ef4444')
-    : (trend >= 0 ? '#ef4444' : '#22c55e');
+    ? (trend >= 0 ? '#2D6A4F' : '#9B2226')
+    : (trend >= 0 ? '#9B2226' : '#2D6A4F');
 
   return (
     <Card accent={accent} interactive style={{ minHeight: 170 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-3)' }}>
+          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-3)', display: 'flex', alignItems: 'center', gap: 6 }}>
             {label}
+            {tooltip && <InfoTooltip text={tooltip} size={14} />}
           </div>
           <div style={{ marginTop: 12, fontSize: 30, fontWeight: 900, color: 'var(--text-1)', letterSpacing: '-0.04em' }}>
             {value}
@@ -67,7 +70,7 @@ export default function MetricCard({
               width: 46,
               height: 46,
               borderRadius: 16,
-              background: `${accent}20`,
+              background: `${accent}18`,
               color: accent,
               display: 'flex',
               alignItems: 'center',

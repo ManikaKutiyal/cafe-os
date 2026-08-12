@@ -2,6 +2,9 @@ const mongoose = require('mongoose');
 const Table = require('../models/Table');
 const Owner = require('../models/Owner');
 const User = require('../models/User');
+const Customer = require('../models/Customer');
+const Order = require('../models/Order');
+const MenuItem = require('../models/MenuItem');
 
 // Helpers for Haversine distance
 function getDistanceFromLatLonInM(lat1, lon1, lat2, lon2) {
@@ -168,3 +171,102 @@ exports.freeTable = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
+
+// @desc    Place order from customer table scan
+// @route   POST /api/tables/:cafeId/:tableNumber/order
+exports.placeTableOrder = async (req, res) => {
+    const { cafeId, tableNumber } = req.params;
+    const { items, total, customerInfo } = req.body;
+
+    if (!items || !items.length || !total) {
+        return res.status(400).json({ message: 'Missing order items or total amount' });
+    }
+
+    try {
+        // 1. Find or create the Customer for this owner
+        let customer;
+        const phone = customerInfo?.phone?.trim();
+        const name = customerInfo?.name?.trim() || `Guest (Table ${tableNumber})`;
+        const email = customerInfo?.email?.trim() || '';
+
+        if (phone) {
+            customer = await Customer.findOne({ ownerId: cafeId, phone });
+        }
+
+        if (!customer) {
+            customer = new Customer({
+                name,
+                phone: phone || '',
+                email,
+                ownerId: cafeId,
+                loyaltyPoints: 0,
+                visitHistory: []
+            });
+            await customer.save();
+        } else {
+            // Update name or email if they were provided and different
+            let needsUpdate = false;
+            if (name && name !== customer.name && !name.startsWith('Guest (Table')) {
+                customer.name = name;
+                needsUpdate = true;
+            }
+            if (email && email !== customer.email) {
+                customer.email = email;
+                needsUpdate = true;
+            }
+            if (needsUpdate) {
+                await customer.save();
+            }
+        }
+
+        // 2. Create the Order
+        const orderItems = items.map(item => ({
+            menuItemId: item._id || item.menuItemId,
+            name: item.name || item.itemName,
+            quantity: item.quantity,
+            price: item.price
+        }));
+
+        const order = new Order({
+            customerId: customer._id,
+            items: orderItems,
+            total,
+            ownerId: cafeId,
+            status: 'Completed'
+        });
+        await order.save();
+
+        // 3. Update customer loyalty points and visit history
+        customer.loyaltyPoints += Math.floor(total / 10);
+        customer.visitHistory.push({
+            date: new Date(),
+            orderTotal: total
+        });
+        await customer.save();
+
+        // 4. Update the MenuItem stocks
+        for (const item of orderItems) {
+            if (item.menuItemId) {
+                const menuItem = await MenuItem.findById(item.menuItemId);
+                if (menuItem) {
+                    menuItem.stock = Math.max(0, (menuItem.stock || 0) - item.quantity);
+                    menuItem.inStock = menuItem.stock > 0;
+                    if (menuItem.stock === 0) {
+                        menuItem.stockStatus = 'Out of Stock';
+                    } else if (menuItem.stock < 10) {
+                        menuItem.stockStatus = 'Low Stock';
+                    } else {
+                        menuItem.stockStatus = 'Available';
+                    }
+                    await menuItem.save();
+                }
+            }
+        }
+
+        res.status(201).json({ success: true, order, customer });
+    } catch (err) {
+        console.error('Error placing table order:', err);
+        res.status(500).json({ message: 'Server error while placing order.', error: err.message });
+    }
+};
+

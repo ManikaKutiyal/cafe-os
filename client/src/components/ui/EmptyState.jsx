@@ -1,5 +1,7 @@
+import { Coffee } from 'lucide-react';
+
 export default function EmptyState({
-  icon = '☕',
+  icon = null,
   title = 'Nothing here yet',
   subtitle = '',
   actions = null,
@@ -7,7 +9,9 @@ export default function EmptyState({
 }) {
   return (
     <div style={{ textAlign: 'center', padding: compact ? '28px 18px' : '56px 20px' }}>
-      <div style={{ fontSize: compact ? 28 : 44, marginBottom: 14 }}>{icon}</div>
+      <div style={{ marginBottom: 14, display: 'flex', justifyContent: 'center' }}>
+        {icon || <Coffee size={compact ? 28 : 44} color="#C8B5A4" strokeWidth={1.5} />}
+      </div>
       <div style={{ fontWeight: 800, fontSize: compact ? 15 : 18, color: 'var(--text-1)', letterSpacing: '-0.02em' }}>
         {title}
       </div>

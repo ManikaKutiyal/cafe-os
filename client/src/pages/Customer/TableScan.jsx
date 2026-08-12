@@ -25,6 +25,9 @@ const TableScan = () => {
     const [orderPlaced, setOrderPlaced] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
     const [itemQuantity, setItemQuantity] = useState(1);
+    const [showCheckoutForm, setShowCheckoutForm] = useState(false);
+    const [checkoutInfo, setCheckoutInfo] = useState({ name: '', phone: '', email: '' });
+    const [placingOrder, setPlacingOrder] = useState(false);
     const [wishlist, setWishlist] = useState(() => {
         const saved = localStorage.getItem(`wishlist_${cafeId}`);
         return saved ? JSON.parse(saved) : [];
@@ -251,11 +254,34 @@ const TableScan = () => {
     const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-    const handleCheckout = () => {
-        setOrderPlaced(true);
-        setCart([]);
-        setShowCart(false);
-        setTimeout(() => setOrderPlaced(false), 3000);
+    const handleCheckout = async (e) => {
+        if (e) e.preventDefault();
+        try {
+            setPlacingOrder(true);
+            const response = await ownerApi.placeTableOrder(cafeId, tableNumber, {
+                items: cart.map(item => ({
+                    _id: item._id,
+                    name: item.itemName || item.name,
+                    quantity: item.quantity,
+                    price: item.price
+                })),
+                total: cartTotal,
+                customerInfo: checkoutInfo.phone?.trim() ? checkoutInfo : null
+            });
+            if (response.success) {
+                setOrderPlaced(true);
+                setCart([]);
+                setShowCart(false);
+                setShowCheckoutForm(false);
+                setCheckoutInfo({ name: '', phone: '', email: '' });
+                setTimeout(() => setOrderPlaced(false), 3000);
+            }
+        } catch (err) {
+            console.error('Checkout failed:', err);
+            alert(err.message || 'Failed to place order. Please try again.');
+        } finally {
+            setPlacingOrder(false);
+        }
     };
 
     return (
@@ -427,17 +453,57 @@ const TableScan = () => {
                         {/* Modal Header */}
                         <div className="p-6 pb-4 flex justify-between items-center border-b border-gray-50">
                             <div>
-                                <h3 className="font-serif font-bold text-2xl text-[#1A1A1A]">Your Cart</h3>
-                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">{cartItemCount} Items</p>
+                                <h3 className="font-serif font-bold text-2xl text-[#1A1A1A]">
+                                    {showCheckoutForm ? 'Checkout' : 'Your Cart'}
+                                </h3>
+                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">
+                                    {showCheckoutForm ? 'Enter details' : `${cartItemCount} Items`}
+                                </p>
                             </div>
-                            <div onClick={() => setShowCart(false)} className="w-10 h-10 bg-gray-50 rounded-full flex items-center justify-center text-gray-500 cursor-pointer hover:bg-gray-100 transition-colors">
+                            <div onClick={() => { setShowCart(false); setShowCheckoutForm(false); }} className="w-10 h-10 bg-gray-50 rounded-full flex items-center justify-center text-gray-500 cursor-pointer hover:bg-gray-100 transition-colors">
                                 <X size={20} />
                             </div>
                         </div>
 
-                        {/* Modal Body: Cart Items */}
+                        {/* Modal Body: Cart Items or Checkout Form */}
                         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6">
-                            {cart.length === 0 ? (
+                            {showCheckoutForm ? (
+                                <div className="space-y-4 py-2">
+                                    <p className="text-xs text-[#6B3E26] font-bold">Provide details below to earn loyalty points and track your visit history!</p>
+                                    <div className="space-y-3">
+                                        <div>
+                                            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Full Name</label>
+                                            <input
+                                                type="text"
+                                                placeholder="e.g. John Doe"
+                                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#C67C4E]/50 focus:border-[#C67C4E]"
+                                                value={checkoutInfo.name}
+                                                onChange={(e) => setCheckoutInfo({ ...checkoutInfo, name: e.target.value })}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Phone Number (Required for loyalty points)</label>
+                                            <input
+                                                type="tel"
+                                                placeholder="e.g. 9876543210"
+                                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#C67C4E]/50 focus:border-[#C67C4E]"
+                                                value={checkoutInfo.phone}
+                                                onChange={(e) => setCheckoutInfo({ ...checkoutInfo, phone: e.target.value })}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Email Address</label>
+                                            <input
+                                                type="email"
+                                                placeholder="e.g. john@example.com"
+                                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#C67C4E]/50 focus:border-[#C67C4E]"
+                                                value={checkoutInfo.email}
+                                                onChange={(e) => setCheckoutInfo({ ...checkoutInfo, email: e.target.value })}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : cart.length === 0 ? (
                                 <div className="text-center py-10">
                                     <ShoppingBag size={48} className="text-gray-200 mx-auto mb-4" />
                                     <p className="text-lg font-bold text-gray-400">Your cart is empty</p>
@@ -476,19 +542,47 @@ const TableScan = () => {
                             )}
                         </div>
 
-                        {/* Modal Footer: Checkout */}
+                        {/* Modal Footer: Checkout Actions */}
                         {cart.length > 0 && (
-                            <div className="p-6 bg-white border-t border-gray-50 pb-8">
-                                <div className="flex justify-between items-center mb-6">
+                            <div className="p-6 bg-white border-t border-gray-50 pb-8 space-y-4">
+                                <div className="flex justify-between items-center">
                                     <span className="font-bold text-gray-500 text-sm">Total Amount</span>
                                     <span className="font-black text-[#1A1A1A] text-2xl">₹ {cartTotal.toFixed(2)}</span>
                                 </div>
-                                <button
-                                    onClick={handleCheckout}
-                                    className="w-full py-4 rounded-2xl bg-[#C67C4E] hover:bg-[#b56e43] text-white font-bold text-[15px] transition-transform active:scale-95 shadow-xl shadow-[#C67C4E]/20 flex items-center justify-center gap-2"
-                                >
-                                    Place Order Securely
-                                </button>
+                                {showCheckoutForm ? (
+                                    <div className="space-y-3">
+                                        <button
+                                            onClick={handleCheckout}
+                                            disabled={placingOrder}
+                                            className="w-full py-4 rounded-2xl bg-[#C67C4E] hover:bg-[#b56e43] text-white font-bold text-[15px] transition-transform active:scale-95 shadow-xl shadow-[#C67C4E]/20 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            {placingOrder ? <Loader2 className="animate-spin" size={18} /> : 'Confirm & Place Order'}
+                                        </button>
+                                        <button
+                                            onClick={() => setShowCheckoutForm(false)}
+                                            disabled={placingOrder}
+                                            className="w-full py-3 text-center text-xs font-bold text-[#6B3E26] hover:underline block"
+                                        >
+                                            Back to Cart
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-3">
+                                        <button
+                                            onClick={() => setShowCheckoutForm(true)}
+                                            className="w-full py-4 rounded-2xl bg-[#1A1A1A] hover:bg-black text-white font-bold text-[15px] transition-transform active:scale-95 shadow-xl flex items-center justify-center gap-2"
+                                        >
+                                            Order with Loyalty Details
+                                        </button>
+                                        <button
+                                            onClick={handleCheckout}
+                                            disabled={placingOrder}
+                                            className="w-full py-3.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition-transform active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
+                                        >
+                                            {placingOrder ? <Loader2 className="animate-spin" size={14} /> : 'Order as Guest'}
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         )}
                     </div>

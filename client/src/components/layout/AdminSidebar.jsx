@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { Coffee } from 'lucide-react';
 import {
   IconAnalytics,
   IconBell,
@@ -70,7 +71,7 @@ export default function AdminSidebar({
           bottom: 0,
           width,
           transform: isMobile ? `translateX(${open ? '0' : '-100%'})` : 'translateX(0)',
-          background: 'linear-gradient(180deg, #1a130f 0%, #231711 100%)',
+          background: 'linear-gradient(180deg, #2C1F1A 0%, #1B1410 100%)',
           borderRight: '1px solid rgba(255,255,255,0.06)',
           color: '#f5e6d3',
           zIndex: 40,
@@ -219,7 +220,7 @@ export default function AdminSidebar({
                 </div>
               </>
             ) : (
-              <div style={{ fontSize: 18 }}>☕</div>
+              <Coffee size={18} color="#C8B5A4" strokeWidth={1.5} />
             )}
           </div>
         </div>

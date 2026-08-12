@@ -29,7 +29,7 @@ export default function AdminShell({ children }) {
     <div
       style={{
         minHeight: '100vh',
-        background: 'radial-gradient(circle at top right, rgba(198,124,78,0.12), transparent 28%), linear-gradient(180deg, var(--bg-base) 0%, #f7efe7 100%)',
+        background: 'linear-gradient(180deg, #FFFCF9 0%, #F7F0E8 100%)',
       }}
     >
       <AdminSidebar

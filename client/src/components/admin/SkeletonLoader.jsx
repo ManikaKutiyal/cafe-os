@@ -1,4 +1,5 @@
 /* Reusable skeleton loader components */
+import { Coffee, AlertTriangle } from 'lucide-react';
 
 const pulse = { animation: 'pulse-slow 1.8s ease-in-out infinite', background: 'var(--bg-hover)', borderRadius: 6 };
 
@@ -98,10 +99,12 @@ export function PageSpinner({ message = 'Loading…' }) {
   );
 }
 
-export function EmptyState({ icon = '☕', title = 'Nothing here yet', subtitle = '' }) {
+export function EmptyState({ icon = null, title = 'Nothing here yet', subtitle = '' }) {
   return (
     <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-      <div style={{ fontSize: 48, marginBottom: 16 }}>{icon}</div>
+      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'center' }}>
+        {icon || <Coffee size={48} color="#C8B5A4" strokeWidth={1.5} />}
+      </div>
       <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--text-2)', marginBottom: 6 }}>{title}</div>
       {subtitle && <div style={{ fontSize: 13, color: 'var(--text-3)' }}>{subtitle}</div>}
     </div>
@@ -111,12 +114,13 @@ export function EmptyState({ icon = '☕', title = 'Nothing here yet', subtitle 
 export function ErrorBanner({ message }) {
   return (
     <div style={{
-      padding: '14px 18px', background: 'rgba(239,68,68,0.08)',
-      border: '1px solid rgba(239,68,68,0.3)', borderRadius: 10,
-      color: '#ef4444', fontSize: 13, marginBottom: 20,
+      padding: '14px 18px', background: 'rgba(155, 34, 38, 0.06)',
+      border: '1px solid rgba(155, 34, 38, 0.2)', borderRadius: 10,
+      color: '#9B2226', fontSize: 13, marginBottom: 20,
       display: 'flex', alignItems: 'center', gap: 8,
     }}>
-      ⚠ {message || 'Something went wrong. Please try again.'}
+      <AlertTriangle size={16} strokeWidth={2} />
+      {message || 'Something went wrong. Please try again.'}
     </div>
   );
 }

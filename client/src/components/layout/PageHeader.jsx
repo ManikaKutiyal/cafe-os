@@ -3,7 +3,7 @@ export default function PageHeader({ eyebrow, title, subtitle, actions = null })
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 18, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 28 }}>
       <div style={{ maxWidth: 760 }}>
         {eyebrow ? (
-          <div style={{ marginBottom: 8, fontSize: 11, fontWeight: 800, color: '#c67c4e', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+          <div style={{ marginBottom: 8, fontSize: 11, fontWeight: 800, color: '#6B3E26', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
             {eyebrow}
           </div>
         ) : null}

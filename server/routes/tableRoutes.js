@@ -5,7 +5,8 @@ const {
     getTables,
     getTableStatus,
     occupyTable,
-    freeTable
+    freeTable,
+    placeTableOrder
 } = require('../controllers/tableController');
 
 router.post('/generate', generateTables);
@@ -13,5 +14,6 @@ router.get('/:cafeId', getTables);
 router.get('/:cafeId/:tableNumber', getTableStatus);
 router.post('/:cafeId/:tableNumber/occupy', occupyTable);
 router.post('/:cafeId/:tableNumber/free', freeTable);
+router.post('/:cafeId/:tableNumber/order', placeTableOrder);
 
 module.exports = router;

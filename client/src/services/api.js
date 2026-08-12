@@ -103,6 +103,8 @@ const ownerApi = {
     apiRequest({ url: `/tables/${cafeId}/${tableNumber}/occupy`, method: 'post', data }),
   getTableStatus: (cafeId, tableNumber) =>
     apiRequest({ url: `/tables/${cafeId}/${tableNumber}`, method: 'get' }),
+  placeTableOrder: (cafeId, tableNumber, data) =>
+    apiRequest({ url: `/tables/${cafeId}/${tableNumber}/order`, method: 'post', data }),
 
   // Owner Location Settings
   getLocationSettings: (ownerId) =>
