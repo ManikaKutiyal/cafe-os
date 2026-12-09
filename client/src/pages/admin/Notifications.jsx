@@ -31,8 +31,7 @@ const iconMap = {
 };
 
 const pageStyle = {
-  maxWidth: 1060,
-  margin: '0 auto',
+  width: '100%',
 };
 
 const softSurface = {
@@ -399,7 +398,17 @@ export default function Notifications() {
             })}
           </div>
         ) : (
-          <div style={{ ...softSurface, borderRadius: 28, padding: 18 }}>
+          <div
+            style={{
+              ...softSurface,
+              borderRadius: 28,
+              padding: 18,
+              minHeight: 360,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <EmptyState
               icon="🔔"
               title="No notifications match this view"
