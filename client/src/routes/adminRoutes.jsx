@@ -7,7 +7,6 @@ import FeatureFlags from "../pages/admin/FeatureFlags";
 import UserManagement from "../pages/admin/UserManagement";
 import ActivityLogs from "../pages/admin/ActivityLogs";
 import Analytics from "../pages/admin/Analytics";
-import TenantUsage from "../pages/admin/TenantUsage";
 import BillingHistory from "../pages/admin/BillingHistory";
 import Notifications from '../pages/admin/Notifications';
 
@@ -25,7 +24,6 @@ export const adminRoutes = [
   { path: "/admin/users", element: withSuperAdmin(<UserManagement />) },
   { path: "/admin/logs", element: withSuperAdmin(<ActivityLogs />) },
   { path: "/admin/analytics", element: withSuperAdmin(<Analytics />) },
-  { path: "/admin/tenant-usage", element: withSuperAdmin(<TenantUsage />) },
   { path: "/admin/billing", element: withSuperAdmin(<BillingHistory />) },
   { path: '/admin/notifications', element: withSuperAdmin(<Notifications />) },
 ];

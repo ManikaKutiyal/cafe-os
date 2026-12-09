@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import AdminLayout from '../../components/admin/AdminLayout';
 import AnalyticsChart from '../../components/admin/AnalyticsChart';
 import { DashboardSkeleton, ErrorBanner } from '../../components/admin/SkeletonLoader';
-import DashboardQuickActions from '../../components/dashboard/DashboardQuickActions';
 import PageHeader from '../../components/layout/PageHeader';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
@@ -93,56 +92,6 @@ function HealthPill({ label, value, total }) {
         <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{pct}%</span>
       </div>
       <div style={{ marginTop: 10, fontSize: 24, fontWeight: 900, color: 'var(--text-1)' }}>{value}</div>
-    </div>
-  );
-}
-
-function AlertGroup({ title, tone, items, onOpenTenant }) {
-  return (
-    <div style={{ display: 'grid', gap: 10 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
-        <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-1)' }}>{title}</div>
-        <Badge tone={tone.accent} background={tone.background}>{items.length}</Badge>
-      </div>
-
-      {items.length ? items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          onClick={() => onOpenTenant(item.link)}
-          style={{
-            width: '100%',
-            textAlign: 'left',
-            border: '1px solid var(--border)',
-            borderRadius: 16,
-            background: 'var(--bg-base)',
-            padding: '12px 14px',
-            cursor: 'pointer',
-            transition: 'transform 0.18s ease, box-shadow 0.18s ease',
-          }}
-          onMouseEnter={(event) => {
-            event.currentTarget.style.transform = 'translateY(-2px)';
-            event.currentTarget.style.boxShadow = 'var(--shadow-md)';
-          }}
-          onMouseLeave={(event) => {
-            event.currentTarget.style.transform = 'translateY(0)';
-            event.currentTarget.style.boxShadow = 'none';
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-1)' }}>{item.cafeName}</div>
-              <div style={{ marginTop: 4, fontSize: 12, color: 'var(--text-3)' }}>{item.description}</div>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 12, fontWeight: 800, color: tone.accent }}>{item.title}</div>
-              <div style={{ marginTop: 4, fontSize: 11, color: 'var(--text-3)' }}>{item.plan}</div>
-            </div>
-          </div>
-        </button>
-      )) : (
-        <div style={{ fontSize: 12, color: 'var(--text-3)', padding: '12px 2px' }}>No current alerts in this category.</div>
-      )}
     </div>
   );
 }
@@ -323,33 +272,6 @@ export default function Analytics() {
   const [activityTab, setActivityTab] = useState('admin');
   const [selectedPlan, setSelectedPlan] = useState('');
   const [drilldown, setDrilldown] = useState(null);
-
-  const quickActions = [
-    {
-      icon: '🏪',
-      label: 'Add Tenant',
-      description: 'Create a new cafe workspace and start onboarding.',
-      onClick: () => navigate('/admin/tenants'),
-    },
-    {
-      icon: '📦',
-      label: 'Create Plan',
-      description: 'Adjust packaging and launch a new subscription tier.',
-      onClick: () => navigate('/admin/subscriptions'),
-    },
-    {
-      icon: '🧾',
-      label: 'View Billing',
-      description: 'Inspect collections, invoice states, and revenue operations.',
-      onClick: () => navigate('/admin/billing'),
-    },
-    {
-      icon: '⬇️',
-      label: 'Export Data',
-      description: 'Download the current analytics snapshot for offline review.',
-      onClick: () => exportAnalyticsSnapshot(data),
-    },
-  ];
 
   const kpiCards = useMemo(() => {
     if (!data?.kpis) return [];
@@ -539,21 +461,18 @@ export default function Analytics() {
 
       {!loading && !error && data ? (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(320px, 0.95fr)', gap: 18, marginBottom: 20 }}>
-            <DashboardQuickActions actions={quickActions} />
-
-            <Card
-              title="Tenant health"
-              subtitle={`Health split across the platform for ${data.filters?.currentLabel || 'the current period'}.`}
-              accent="#0f766e"
-            >
-              <div style={{ display: 'grid', gap: 12 }}>
-                <HealthPill label="Active" value={data.tenantHealth?.active || 0} total={data.tenantHealth?.total || 0} />
-                <HealthPill label="At Risk" value={data.tenantHealth?.atRisk || 0} total={data.tenantHealth?.total || 0} />
-                <HealthPill label="Inactive" value={data.tenantHealth?.inactive || 0} total={data.tenantHealth?.total || 0} />
-              </div>
-            </Card>
-          </div>
+          <Card
+            title="Tenant health"
+            subtitle={`Health split across the platform for ${data.filters?.currentLabel || 'the current period'}.`}
+            accent="#0f766e"
+            style={{ marginBottom: 20 }}
+          >
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+              <HealthPill label="Active" value={data.tenantHealth?.active || 0} total={data.tenantHealth?.total || 0} />
+              <HealthPill label="At Risk" value={data.tenantHealth?.atRisk || 0} total={data.tenantHealth?.total || 0} />
+              <HealthPill label="Inactive" value={data.tenantHealth?.inactive || 0} total={data.tenantHealth?.total || 0} />
+            </div>
+          </Card>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 20 }}>
             {kpiCards.map((card) => (
@@ -674,34 +593,6 @@ export default function Analytics() {
             </div>
 
             <div style={{ display: 'grid', gap: 18 }}>
-              <Card
-                title="Alerts"
-                subtitle="Actionable operational issues across usage ceilings, renewals, and dormancy."
-                accent="#f59e0b"
-                actions={<Badge tone="#f59e0b" background="rgba(245,158,11,0.12)">{data.alerts?.total || 0} active</Badge>}
-              >
-                <div style={{ display: 'grid', gap: 16 }}>
-                  <AlertGroup
-                    title="Near order limit"
-                    tone={{ accent: '#f59e0b', background: 'rgba(245,158,11,0.12)' }}
-                    items={data.alerts?.nearOrderLimit || []}
-                    onOpenTenant={openLink}
-                  />
-                  <AlertGroup
-                    title="Expiring subscriptions"
-                    tone={{ accent: '#3b82f6', background: 'rgba(59,130,246,0.12)' }}
-                    items={data.alerts?.expiringSubscriptions || []}
-                    onOpenTenant={openLink}
-                  />
-                  <AlertGroup
-                    title="Inactive tenants"
-                    tone={{ accent: '#ef4444', background: 'rgba(239,68,68,0.12)' }}
-                    items={data.alerts?.inactiveTenants || []}
-                    onOpenTenant={openLink}
-                  />
-                </div>
-              </Card>
-
               <ActivityFeed
                 adminActions={data.activityFeed?.adminActions || []}
                 tenantActivity={data.activityFeed?.tenantActivity || []}

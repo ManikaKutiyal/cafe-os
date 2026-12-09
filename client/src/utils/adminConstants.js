@@ -52,7 +52,6 @@ export const emptyPlanDraft = {
   planName: '',
   price: '',
   featureList: [],
-  orderLimit: 100,
   staffLimit: 5,
   planStatus: 'Active',
 };
@@ -74,7 +73,6 @@ export const adminSearchItems = [
   { label: 'Subscriptions', to: '/admin/subscriptions' },
   { label: 'Billing', to: '/admin/billing' },
   { label: 'Analytics', to: '/admin/analytics' },
-  { label: 'Tenant Usage', to: '/admin/tenant-usage' },
   { label: 'Feature Flags', to: '/admin/feature-flags' },
   { label: 'Notifications', to: '/admin/notifications' },
   { label: 'Activity Logs', to: '/admin/logs' },

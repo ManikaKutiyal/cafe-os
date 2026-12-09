@@ -62,10 +62,6 @@ export default function PlanCard({ plan, onEdit, onDelete, tenantCount }) {
       {/* Limits chips */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
         <div style={{ flex: 1, background: 'var(--bg-hover)', borderRadius: 8, padding: '7px 10px', textAlign: 'center' }}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-1)' }}>{plan.orderLimit >= 10000 ? '∞' : plan.orderLimit.toLocaleString('en-IN')}</div>
-          <div style={{ fontSize: 10, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Orders</div>
-        </div>
-        <div style={{ flex: 1, background: 'var(--bg-hover)', borderRadius: 8, padding: '7px 10px', textAlign: 'center' }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-1)' }}>{plan.staffLimit >= 100 ? '∞' : plan.staffLimit}</div>
           <div style={{ fontSize: 10, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Staff</div>
         </div>

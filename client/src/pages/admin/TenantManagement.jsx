@@ -4,7 +4,6 @@ import AdminLayout from '../../components/admin/AdminLayout';
 import { ErrorBanner } from '../../components/admin/SkeletonLoader';
 import PageHeader from '../../components/layout/PageHeader';
 import TenantCreateModal from '../../components/tenants/TenantCreateModal';
-import TenantUsageBar from '../../components/tenants/TenantUsageBar';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
@@ -21,14 +20,13 @@ import {
 } from '../../utils/adminFormat';
 
 function downloadTenantsCsv(tenants) {
-  const header = ['Cafe', 'Owner', 'Email', 'Plan', 'Status', 'Usage', 'Expiry', 'Last Active'];
+  const header = ['Cafe', 'Owner', 'Email', 'Plan', 'Status', 'Expiry', 'Last Active'];
   const rows = tenants.map((tenant) => [
     tenant.cafeName,
     tenant.ownerName,
     tenant.email,
     tenant.subscriptionPlan,
     tenant.status,
-    `${tenant.ordersUsed}/${tenant.orderLimit}`,
     formatDate(tenant.planExpiryDate),
     formatRelativeTime(tenant.lastActiveAt),
   ]);
@@ -156,11 +154,6 @@ export default function TenantManagement() {
       },
     },
     {
-      key: 'usage',
-      label: 'Usage',
-      render: (tenant) => <TenantUsageBar used={tenant.ordersUsed} limit={tenant.orderLimit} />,
-    },
-    {
       key: 'expiry',
       label: 'Expiry',
       render: (tenant) => (
@@ -222,7 +215,7 @@ export default function TenantManagement() {
       <PageHeader
         eyebrow="Tenant Ops"
         title="Tenant management"
-        subtitle="Manage onboarding, usage, renewals, and workspace lifecycle from one operational surface."
+        subtitle="Manage onboarding, renewals, and workspace lifecycle from one operational surface."
         actions={(
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <Button variant="ghost" onClick={() => downloadTenantsCsv(tenants)}>Export CSV</Button>
@@ -255,7 +248,6 @@ export default function TenantManagement() {
         <MetricCard label="Total tenants" value={tenantStats.total} subtitle="Workspace count across the current filtered dataset" accent="#c67c4e" icon="🏪" />
         <MetricCard label="Active now" value={tenantStats.active} subtitle="Tenants currently serving traffic" accent="#22c55e" icon="⚡" />
         <MetricCard label="Expiring soon" value={tenantStats.expiringSoon} subtitle="Renewals coming up in the next 7 days" accent="#f59e0b" icon="⏳" />
-        <MetricCard label="High usage" value={tenantStats.highUsage} subtitle="Tenants above 80% of their current plan limit" accent="#0f766e" icon="📈" />
       </div>
 
       <Card
@@ -282,7 +274,6 @@ export default function TenantManagement() {
           <select value={filters.sort} onChange={(event) => setFilters((current) => ({ ...current, sort: event.target.value, page: 1 }))} style={fieldStyle}>
             <option value="createdAt">Newest</option>
             <option value="planExpiryDate">Expiry date</option>
-            <option value="usage">Usage</option>
             <option value="cafeName">Cafe name</option>
           </select>
           <select value={filters.order} onChange={(event) => setFilters((current) => ({ ...current, order: event.target.value, page: 1 }))} style={fieldStyle}>
@@ -302,7 +293,7 @@ export default function TenantManagement() {
           emptyIcon="🏪"
           emptyTitle="No tenants found"
           emptySubtitle="Adjust your filters or create the first tenant workspace."
-          minWidth={1080}
+          minWidth={940}
           skeletonRows={filters.limit}
         />
 

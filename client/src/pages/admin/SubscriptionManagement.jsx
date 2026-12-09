@@ -38,7 +38,6 @@ const emptyForm = {
   planName: '',
   price: '',
   featureList: '',
-  orderLimit: 100,
   staffLimit: 5,
   planStatus: 'Active',
 };
@@ -235,7 +234,6 @@ export default function SubscriptionManagement() {
       planName: plan.planName || '',
       price: String(plan.price ?? ''),
       featureList: Array.isArray(plan.featureList) ? plan.featureList.join(', ') : '',
-      orderLimit: plan.orderLimit ?? 100,
       staffLimit: plan.staffLimit ?? 5,
       planStatus: plan.planStatus || 'Active',
     });
@@ -260,7 +258,6 @@ export default function SubscriptionManagement() {
           .split(',')
           .map((feature) => feature.trim())
           .filter(Boolean),
-        orderLimit: Number(form.orderLimit || 0),
         staffLimit: Number(form.staffLimit || 0),
         planStatus: form.planStatus,
       };
@@ -342,17 +339,6 @@ export default function SubscriptionManagement() {
                       min="0"
                       value={form.price}
                       onChange={(event) => setForm((current) => ({ ...current, price: event.target.value }))}
-                      style={fieldStyle}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Order Limit</label>
-                    <input
-                      required
-                      type="number"
-                      min="0"
-                      value={form.orderLimit}
-                      onChange={(event) => setForm((current) => ({ ...current, orderLimit: event.target.value }))}
                       style={fieldStyle}
                     />
                   </div>

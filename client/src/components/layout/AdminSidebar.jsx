@@ -32,7 +32,6 @@ const navigationGroups = [
     label: 'Platform',
     items: [
       { label: 'Analytics', to: '/admin/analytics', icon: IconAnalytics },
-      { label: 'Tenant Usage', to: '/admin/tenant-usage', icon: IconAnalytics },
       { label: 'Feature Flags', to: '/admin/feature-flags', icon: IconFlags },
       { label: 'Activity Logs', to: '/admin/logs', icon: IconLogs },
     ],
